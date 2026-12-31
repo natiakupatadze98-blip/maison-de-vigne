@@ -1,0 +1,14 @@
+# Secrets & environment files
+.env
+.env.*
+
+# Local runtime data & uploaded guest/admin files
+website/data/store.json
+website/media/uploads/*
+!website/media/uploads/.gitkeep
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+node_modules/
