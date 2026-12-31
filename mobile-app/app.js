@@ -9,8 +9,52 @@
     apiBase: 'mv_mobile_api_base',
     guest: 'mv_mobile_guest',
     localMessages: 'mv_mobile_local_chat',
-    remoteThread: 'mv_mobile_remote_thread'
+    remoteThread: 'mv_mobile_remote_thread',
+    geminiKey: 'mv_gemini_api_key',
+    calorieLog: 'mv_daily_calorie_log'
   };
+
+  const MENU_CATS = [
+    { id: 'all', ka: 'ყველა', en: 'All' },
+    { id: 'breakfast', ka: 'საუზმე', en: 'Breakfast' },
+    { id: 'mains', ka: 'ძირითადი', en: 'Mains' },
+    { id: 'desserts', ka: 'დესერტები', en: 'Desserts' },
+    { id: 'wines', ka: 'ღვინო და სასმელები', en: 'Wines & Drinks' }
+  ];
+
+  const MENU_ITEMS = [
+    { id: 'croissant-honey', cat: 'breakfast', nameKa: 'კრუასანი კახური თაფლითა და კარაქით', nameEn: 'Château Croissant & Kakhetian Honey', descKa: 'თბილი ფრანგული კრუასანი, ფერმის კარაქი და მთის თაფლი.', descEn: 'Warm flaky croissant with farm butter and mountain honey.', priceGel: 18, grams: 140, kcal: 430, protein: 9, carbs: 52, fat: 21 },
+    { id: 'truffle-eggs', cat: 'breakfast', nameKa: 'ტრიუფელის ათქვეფილი კვერცხი ბრიოშზე', nameEn: 'Truffle Scrambled Eggs on Brioche', descKa: 'ნაზი კვერცხი, გამომცხვარი ბრიოში და შავი ტრიუფელის არომატი.', descEn: 'Silky eggs over toasted brioche with black truffle oil.', priceGel: 29, grams: 240, kcal: 490, protein: 22, carbs: 34, fat: 29 },
+    { id: 'matsoni-bowl', cat: 'breakfast', nameKa: 'მაწვნის თასი ნიგვზითა და ჩურჩხელის კრამბლით', nameEn: 'Kakhetian Matsoni Bowl with Walnuts & Churchkhela', descKa: 'ადგილობრივი მაწონი, კახური ნიგოზი და ბადაგის სეზონური ხილი.', descEn: 'Local matsoni yogurt, Kakhetian walnuts and seasonal berries.', priceGel: 22, grams: 260, kcal: 340, protein: 12, carbs: 38, fat: 15 },
+    { id: 'saperavi-toast', cat: 'breakfast', nameKa: 'ფრანგული ტოსტი საფერავის კენკრით', nameEn: 'French Toast with Saperavi Berries', descKa: 'ოქროსფერი ბრიოშის ტოსტი საფერავში მოთუშული კენკრითა და კრემით.', descEn: 'Golden brioche toast with Saperavi-poached berries and cream.', priceGel: 26, grams: 250, kcal: 520, protein: 13, carbs: 68, fat: 21 },
+    { id: 'vine-mtsvadi', cat: 'mains', nameKa: 'წალამზე შემწვარი კახური მწვადი', nameEn: 'Kakhetian Vine-Smoked Pork Mtsvadi', descKa: 'ვაზის წალამზე შემწვარი ღორის მწვადი წითელი ხახვითა და ბროწეულით.', descEn: 'Skewered pork grilled over grapevine embers with pomegranate.', priceGel: 46, grams: 280, kcal: 640, protein: 44, carbs: 6, fat: 48 },
+    { id: 'duck-confit', cat: 'mains', nameKa: 'იხვის კონფი ტყემლის მინანქრით', nameEn: 'Duck Confit with Tkemali Glaze', descKa: 'ნელ ცეცხლზე მომზადებული იხვის ბარკალი მჟავე ტყემლის სოუსით.', descEn: 'Slow-cooked duck leg finished with tart plum tkemali glaze.', priceGel: 62, grams: 310, kcal: 710, protein: 38, carbs: 24, fat: 51 },
+    { id: 'lamb-chakapuli', cat: 'mains', nameKa: 'ბატკნის ჩაქაფული ტარხუნითა და თეთრი ღვინით', nameEn: 'Lamb Chakapuli with Tarragon & White Wine', descKa: 'კახური რქაწითელითა და ტარხუნით მოშუშული ნაზი ბატკნის ხორცი.', descEn: 'Tender lamb braised in dry Rkatsiteli wine with fresh tarragon.', priceGel: 54, grams: 340, kcal: 560, protein: 41, carbs: 12, fat: 36 },
+    { id: 'trout-walnut', cat: 'mains', nameKa: 'კალმახი ნიგვზის ბერ-ბლანის სოუსით', nameEn: 'Pan-Seared Trout with Walnut Beurre Blanc', descKa: 'ხრაშუნა მდინარის კალმახი ფრანგული კარაქისა და ნიგვზის სოუსით.', descEn: 'Crispy river trout dressed in roasted walnut beurre blanc.', priceGel: 49, grams: 290, kcal: 480, protein: 39, carbs: 10, fat: 31 },
+    { id: 'truffle-khachapuri', cat: 'mains', nameKa: 'შატოს ხაჭაპური სულგუნითა და ტრიუფელით', nameEn: 'Château Sulguni & Truffle Khachapuri', descKa: 'თხელი ცომი, გამდნარი სულგუნი და ტრიუფელის არომატული კარაქი.', descEn: 'Artisan crust filled with melted sulguni and truffle butter.', priceGel: 38, grams: 320, kcal: 780, protein: 29, carbs: 72, fat: 41 },
+    { id: 'pelamushi-brulee', cat: 'desserts', nameKa: 'ფელამუშის კრემ-ბრიულე', nameEn: 'Pelamushi Crème Brûlée', descKa: 'კახური ბადაგისა და კარამელიზებული ქერქის ელეგანტური შერწყმა.', descEn: 'Georgian grape-must custard beneath a crisp caramelized crust.', priceGel: 24, grams: 170, kcal: 330, protein: 5, carbs: 49, fat: 12 },
+    { id: 'tarte-tatin', cat: 'desserts', nameKa: 'თბილი ვაშლის ტარტ-ტატენი ნაყინით', nameEn: 'Warm Apple Tarte Tatin with Vanilla Ice Cream', descKa: 'კარამელიზებული ვაშლის ფრანგული ღვეზელი ვანილის ნაყინით.', descEn: 'Caramelized upside-down apple tart with vanilla bean gelato.', priceGel: 28, grams: 210, kcal: 460, protein: 5, carbs: 64, fat: 20 },
+    { id: 'churchkhela-cheese', cat: 'desserts', nameKa: 'ჩურჩხელა და დაძველებული ყველის ასორტი', nameEn: 'Artisanal Churchkhela & Aged Cheese Plate', descKa: 'სახლის ჩურჩხელა, ქართული და ფრანგული დაძველებული ყველები.', descEn: 'House churchkhela paired with Georgian and French aged cheeses.', priceGel: 34, grams: 190, kcal: 510, protein: 18, carbs: 34, fat: 33 },
+    { id: 'qvevri-rkatsiteli', cat: 'wines', nameKa: 'ქვევრის რქაწითელი (150 მლ)', nameEn: 'Qvevri Amber Rkatsiteli (150 ml)', descKa: 'ტრადიციული კახური ქარვისფერი ღვინო მსუბუქი ტანინებით.', descEn: 'Traditional Kakhetian amber skin-contact wine.', priceGel: 22, grams: 150, kcal: 125, protein: 0, carbs: 4, fat: 0 },
+    { id: 'tsinandali-white', cat: 'wines', nameKa: 'წინანდალი მშრალი თეთრი (150 მლ)', nameEn: 'Tsinandali Dry White (150 ml)', descKa: 'ცინცხალი, ციტრუსისა და თეთრი ხილის არომატით.', descEn: 'Crisp estate white with citrus and white orchard notes.', priceGel: 20, grams: 150, kcal: 120, protein: 0, carbs: 3, fat: 0 },
+    { id: 'barrel-saperavi', cat: 'wines', nameKa: 'კასრში დაძველებული საფერავი (150 მლ)', nameEn: 'Barrel-Aged Saperavi (150 ml)', descKa: 'მდიდარი წითელი ღვინო შავი კენკრისა და მუხის ნოტებით.', descEn: 'Structured red aged in oak with dark berry notes.', priceGel: 26, grams: 150, kcal: 130, protein: 0, carbs: 4, fat: 0 },
+    { id: 'grape-infusion', cat: 'wines', nameKa: 'ყურძნისა და პიტნის ნაყენი (უალკოჰოლო)', nameEn: 'Fresh Grape & Mint Infusion (Zero Proof)', descKa: 'ახალი ყურძნის წვენი, პიტნა და ლიმონის ცედრა.', descEn: 'Chilled vineyard grape juice with fresh mint and lemon zest.', priceGel: 14, grams: 250, kcal: 95, protein: 0, carbs: 23, fat: 0 }
+  ];
+
+  const EXTRA_FOODS = [
+    { id: 'khinkali-5', nameKa: 'ხინკალი (5 ცალი)', nameEn: 'Khinkali (5 pcs)', grams: 350, kcal: 650, protein: 28, carbs: 68, fat: 28 },
+    { id: 'adjarian-khachapuri', nameKa: 'აჭარული ხაჭაპური', nameEn: 'Adjarian Khachapuri', grams: 380, kcal: 980, protein: 36, carbs: 88, fat: 52 },
+    { id: 'imeretian-khachapuri', nameKa: 'იმერული ხაჭაპური (2 ნაჭერი)', nameEn: 'Imeretian Khachapuri (2 slices)', grams: 220, kcal: 590, protein: 22, carbs: 56, fat: 30 },
+    { id: 'lobiani-2', nameKa: 'ლობიანი (2 ნაჭერი)', nameEn: 'Lobiani (2 slices)', grams: 220, kcal: 510, protein: 18, carbs: 72, fat: 16 },
+    { id: 'badrijani-4', nameKa: 'ბადრიჯანი ნიგვზით (4 ცალი)', nameEn: 'Eggplant Rolls with Walnut Paste (4 pcs)', grams: 160, kcal: 340, protein: 8, carbs: 14, fat: 29 },
+    { id: 'georgian-salad', nameKa: 'ქართული სალათი ნიგვზით', nameEn: 'Georgian Tomato & Cucumber Salad with Walnuts', grams: 240, kcal: 230, protein: 6, carbs: 14, fat: 18 },
+    { id: 'caesar-chicken', nameKa: 'სალათი ცეზარი ქათმით', nameEn: 'Chicken Caesar Salad', grams: 280, kcal: 440, protein: 32, carbs: 18, fat: 26 },
+    { id: 'avocado-toast', nameKa: 'ავოკადოს ტოსტი კვერცხით', nameEn: 'Avocado Toast with Poached Egg', grams: 210, kcal: 390, protein: 15, carbs: 32, fat: 23 },
+    { id: 'oatmeal-fruit', nameKa: 'შვრიის ფაფა ხილით', nameEn: 'Oatmeal Bowl with Fruit', grams: 260, kcal: 290, protein: 9, carbs: 48, fat: 7 },
+    { id: 'pizza-margherita', nameKa: 'პიცა მარგარიტა (2 ნაჭერი)', nameEn: 'Pizza Margherita (2 slices)', grams: 240, kcal: 560, protein: 22, carbs: 68, fat: 22 },
+    { id: 'cafe-latte', nameKa: 'ყავა ლატე (300 მლ)', nameEn: 'Caffè Latte (300 ml)', grams: 300, kcal: 150, protein: 8, carbs: 14, fat: 7 },
+    { id: 'fruit-plate', nameKa: 'ხილის ასორტი', nameEn: 'Fresh Fruit Plate', grams: 220, kcal: 130, protein: 2, carbs: 32, fat: 1 }
+  ];
 
   const DEFAULT_CONFIG = {
     hero: {
@@ -253,9 +297,53 @@
       conceptNotice: 'საჩვენებელი კონცეფცია · ტარიფები და საკონტაქტო მონაცემები დემონსტრაციულია.',
       navHome: 'მთავარი',
       navRooms: 'ოთახები',
+      navMenu: 'მენიუ',
       navWine: 'ღვინო',
       navChat: 'ჩატი',
       navMore: 'მეტი',
+      shortcutMenuTitle: 'შატოს მენიუ',
+      shortcutMenuSub: 'კერძები, ფასები და კალორიები',
+      shortcutCalTitle: 'კალორიების სკანერი',
+      shortcutCalSub: 'ფოტო · AI + კალკულატორი',
+      subDishes: 'მენიუ',
+      subCalories: 'კალორიები',
+      subWine: 'ღვინის ტური',
+      menuKicker: 'კახურ-ფრანგული სამზარეულო',
+      menuTitle: 'შატოს რესტორნის მენიუ',
+      menuSub: 'თითოეულ კერძს მითითებული აქვს საჩვენებელი ფასი და კალორაჟი — დაამატეთ დღის კალორიების დღიურში ერთი შეხებით.',
+      menuDisclaimer: '*საჩვენებელი მენიუ და ტარიფები · კალორიები სავარაუდოა.',
+      calKicker: 'ფოტო · AI + ჩაშენებული',
+      calTitle: 'საკვების კალორიების მთვლელი',
+      calSub: 'გადაუღეთ საკვებს ფოტო და მიიღეთ სავარაუდო კალორაჟი Gemini AI-ით, ან აირჩიეთ კერძი ჩაშენებული კალკულატორიდან.',
+      takePhoto: 'ფოტოს გადაღება',
+      pickGallery: 'გალერეიდან',
+      analyzeAI: '✨ AI ფოტო-ანალიზი (Gemini)',
+      aiKeyTitle: 'Gemini API გასაღები (AI ფოტო-ანალიზისთვის)',
+      aiKeyDesc: 'გასაღები ინახება მხოლოდ თქვენს ბრაუზერში (localStorage) და არსად იგზავნება Google Gemini API-ის გარდა.',
+      aiKeyLink: 'უფასო გასაღების მიღება (Google AI Studio) ↗',
+      saveKey: 'შენახვა',
+      clearKey: 'წაშლა',
+      manualKicker: 'გასაღების გარეშე',
+      manualTitle: 'ჩაშენებული კალორიების კალკულატორი',
+      chooseDish: 'აირჩიეთ კერძი',
+      portionLabel: 'პორცია',
+      addToLog: '+ დღის კალორიებში დამატება',
+      logKicker: 'დღევანდელი ჯამი',
+      clearLog: 'გასუფთავება',
+      kcalUnit: 'კკალ',
+      proteinLabel: 'ცილა',
+      carbsLabel: 'ნახშირწ.',
+      fatLabel: 'ცხიმი',
+      gramsUnit: 'გ',
+      menuAddBtn: '+ დღიურში',
+      groupMenu: 'Maison de Vigne-ის მენიუ',
+      groupExtra: 'ქართული და ყოველდღიური კერძები',
+      logEmpty: 'დღეს ჯერ არცერთი კერძი არ დაგიმატებიათ.',
+      analyzingText: 'ფოტო მუშავდება Gemini AI-ით…',
+      needPhotoMsg: 'ჯერ გადაუღეთ ან აირჩიეთ საკვების ფოტო.',
+      needKeyMsg: 'AI ამოცნობისთვის ჩაწერეთ უფასო Gemini API გასაღები ქვემოთ — ან გამოიყენეთ ჩაშენებული კალკულატორი.',
+      notFoodMsg: 'ფოტოზე საკვები ვერ მოიძებნა. სცადეთ უფრო მკაფიო ფოტო.',
+      aiSavedKeyLabel: 'Gemini API გასაღები შენახულია ✓',
       bookThisRoom: 'ამ ნომრის დაჯავშნა',
       bookingKicker: 'ჯავშნის მოთხოვნა',
       bookingTitle: 'დაგეგმეთ თქვენი სტუმრობა',
@@ -347,9 +435,53 @@
       conceptNotice: 'Concept preview · sample rates and contact details.',
       navHome: 'Home',
       navRooms: 'Rooms',
+      navMenu: 'Menu',
       navWine: 'Wine',
       navChat: 'Chat',
       navMore: 'More',
+      shortcutMenuTitle: 'Château Menu',
+      shortcutMenuSub: 'Dishes, prices & calories',
+      shortcutCalTitle: 'Calorie Scanner',
+      shortcutCalSub: 'Photo · AI + calculator',
+      subDishes: 'Menu',
+      subCalories: 'Calories',
+      subWine: 'Wine Tour',
+      menuKicker: 'Kakhetian-French cuisine',
+      menuTitle: 'Château Restaurant Menu',
+      menuSub: 'Each dish shows sample pricing and estimated calories — log any item to your daily tracker in one tap.',
+      menuDisclaimer: '*Sample menu and prices · calorie counts are estimates.',
+      calKicker: 'Photo · AI + built-in',
+      calTitle: 'Food Calorie Estimator',
+      calSub: 'Snap a photo of your meal for an AI estimate via Gemini, or pick a dish from the built-in calculator.',
+      takePhoto: 'Take photo',
+      pickGallery: 'From gallery',
+      analyzeAI: '✨ Analyze Photo (Gemini AI)',
+      aiKeyTitle: 'Gemini API key (for AI photo analysis)',
+      aiKeyDesc: 'Stored only in your browser (localStorage) and sent solely to the Google Gemini API.',
+      aiKeyLink: 'Get a free API key (Google AI Studio) ↗',
+      saveKey: 'Save',
+      clearKey: 'Clear',
+      manualKicker: 'No key required',
+      manualTitle: 'Built-in Calorie Calculator',
+      chooseDish: 'Choose a dish',
+      portionLabel: 'Portion',
+      addToLog: '+ Add to today’s calories',
+      logKicker: 'Today’s total',
+      clearLog: 'Clear',
+      kcalUnit: 'kcal',
+      proteinLabel: 'Protein',
+      carbsLabel: 'Carbs',
+      fatLabel: 'Fat',
+      gramsUnit: 'g',
+      menuAddBtn: '+ Log',
+      groupMenu: 'Maison de Vigne Menu',
+      groupExtra: 'Georgian & Everyday Dishes',
+      logEmpty: 'No meals logged yet today.',
+      analyzingText: 'Analyzing meal photo with Gemini AI…',
+      needPhotoMsg: 'Take or select a meal photo first.',
+      needKeyMsg: 'Enter a free Gemini API key below for AI photo recognition — or use the built-in calculator.',
+      notFoodMsg: 'No food detected in this photo. Please try a clearer shot.',
+      aiSavedKeyLabel: 'Gemini API key saved ✓',
       bookThisRoom: 'Book this room',
       bookingKicker: 'Booking inquiry',
       bookingTitle: 'Plan your stay',
@@ -412,6 +544,12 @@
       ? localStorage.getItem(STORAGE_KEYS.currency)
       : 'GEL',
     tab: 'home',
+    menuSub: 'dishes',
+    menuCat: 'all',
+    photoDataUrl: '',
+    photoBase64: '',
+    photoThumb: '',
+    lastAIResult: null,
     config: structuredClone(DEFAULT_CONFIG),
     apiBase: '',
     serverOnline: false,
@@ -666,6 +804,12 @@
     updateGuestSummary();
     applyThemeAndHero();
     renderRooms();
+    renderMenu();
+    populateDishSelect();
+    updateManualEstimate();
+    updateGeminiKeyUI();
+    renderCalorieLog();
+    if (state.lastAIResult) renderAIResult(state.lastAIResult);
     renderWineAndAmenities();
     renderGallery();
     renderFAQ();
@@ -674,10 +818,393 @@
     renderChatMessages();
   }
 
+  // --- Restaurant Menu & Hybrid Photo Calorie Counter ---
+  function todayKey() {
+    return isoDate(new Date());
+  }
+
+  function loadCalorieLog() {
+    const all = loadJSON(STORAGE_KEYS.calorieLog, {});
+    return Array.isArray(all[todayKey()]) ? all[todayKey()] : [];
+  }
+
+  function saveCalorieLog(items) {
+    const all = loadJSON(STORAGE_KEYS.calorieLog, {});
+    all[todayKey()] = items;
+    saveJSON(STORAGE_KEYS.calorieLog, all);
+  }
+
+  function addCalorieEntry(entry) {
+    const list = loadCalorieLog();
+    list.unshift({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      name: entry.name,
+      grams: Math.round(Number(entry.grams) || 0),
+      kcal: Math.round(Number(entry.kcal) || 0),
+      protein: Math.round(Number(entry.protein) || 0),
+      carbs: Math.round(Number(entry.carbs) || 0),
+      fat: Math.round(Number(entry.fat) || 0),
+      thumb: entry.thumb || '',
+      at: new Date().toISOString()
+    });
+    saveCalorieLog(list);
+    renderCalorieLog();
+    showToast(`დაემატა: ${entry.name} (${Math.round(entry.kcal)} კკალ)`, `Added: ${entry.name} (${Math.round(entry.kcal)} kcal)`);
+  }
+
+  function setMenuSub(subName) {
+    const valid = ['dishes', 'calories', 'wine'];
+    const target = valid.includes(subName) ? subName : 'dishes';
+    state.menuSub = target;
+
+    document.querySelectorAll('[data-menu-sub]').forEach((btn) => {
+      const active = btn.dataset.menuSub === target;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+    document.querySelectorAll('[data-subpanel]').forEach((panel) => {
+      panel.classList.toggle('active', panel.dataset.subpanel === target);
+    });
+
+    const video = document.getElementById('heritageVideo');
+    if (video && (state.tab !== 'menu' || target !== 'wine')) video.pause();
+  }
+
+  function renderMenu() {
+    const chips = document.getElementById('menuCategoryChips');
+    const list = document.getElementById('menuItemsList');
+    if (!chips || !list) return;
+
+    chips.replaceChildren();
+    MENU_CATS.forEach((cat) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cat-chip' + (state.menuCat === cat.id ? ' active' : '');
+      btn.textContent = pick(cat.ka, cat.en);
+      btn.addEventListener('click', () => {
+        state.menuCat = cat.id;
+        renderMenu();
+      });
+      chips.append(btn);
+    });
+
+    const filtered = state.menuCat === 'all' ? MENU_ITEMS : MENU_ITEMS.filter((x) => x.cat === state.menuCat);
+    list.replaceChildren();
+    filtered.forEach((item) => {
+      const card = document.createElement('article');
+      card.className = 'menu-item-card';
+      const name = pick(item.nameKa, item.nameEn);
+      const desc = pick(item.descKa, item.descEn);
+      card.innerHTML = `
+        <div class="menu-item-top">
+          <div>
+            <h3>${name}</h3>
+            <p>${desc}</p>
+          </div>
+          <span class="menu-price-badge">${formatPrice(item.priceGel)}</span>
+        </div>
+        <div class="menu-item-bottom">
+          <div class="menu-macro-line">
+            <span class="kcal-tag">${item.kcal} ${t('kcalUnit')}</span>
+            <span>${item.grams} ${t('gramsUnit')}</span>
+            <span>${t('proteinLabel')} ${item.protein}${t('gramsUnit')}</span>
+            <span>${t('carbsLabel')} ${item.carbs}${t('gramsUnit')}</span>
+            <span>${t('fatLabel')} ${item.fat}${t('gramsUnit')}</span>
+          </div>
+          <button type="button" class="mini-add-btn">${t('menuAddBtn')}</button>
+        </div>
+      `;
+      card.querySelector('.mini-add-btn').addEventListener('click', () => {
+        addCalorieEntry({
+          name,
+          grams: item.grams,
+          kcal: item.kcal,
+          protein: item.protein,
+          carbs: item.carbs,
+          fat: item.fat
+        });
+      });
+      list.append(card);
+    });
+  }
+
+  function allFoods() {
+    return [...MENU_ITEMS, ...EXTRA_FOODS];
+  }
+
+  function populateDishSelect() {
+    const sel = document.getElementById('calDishSelect');
+    if (!sel) return;
+    const prev = sel.value;
+    sel.replaceChildren();
+
+    const g1 = document.createElement('optgroup');
+    g1.label = t('groupMenu');
+    MENU_ITEMS.forEach((item) => {
+      const opt = document.createElement('option');
+      opt.value = item.id;
+      opt.textContent = `${pick(item.nameKa, item.nameEn)} (${item.kcal} ${t('kcalUnit')})`;
+      g1.append(opt);
+    });
+
+    const g2 = document.createElement('optgroup');
+    g2.label = t('groupExtra');
+    EXTRA_FOODS.forEach((item) => {
+      const opt = document.createElement('option');
+      opt.value = item.id;
+      opt.textContent = `${pick(item.nameKa, item.nameEn)} (${item.kcal} ${t('kcalUnit')})`;
+      g2.append(opt);
+    });
+
+    sel.append(g1, g2);
+    if (prev && sel.querySelector(`option[value="${prev}"]`)) sel.value = prev;
+  }
+
+  function updateManualEstimate() {
+    const sel = document.getElementById('calDishSelect');
+    const slider = document.getElementById('calPortionSlider');
+    const valEl = document.getElementById('calPortionVal');
+    const macrosEl = document.getElementById('calManualMacros');
+    if (!sel || !slider || !valEl || !macrosEl) return;
+
+    const dish = allFoods().find((x) => x.id === sel.value) || MENU_ITEMS[0];
+    const mult = Number(slider.value) || 1;
+    valEl.textContent = `${mult.toFixed(1)}× (${Math.round(dish.grams * mult)} ${t('gramsUnit')})`;
+
+    const kcal = Math.round(dish.kcal * mult);
+    const p = Math.round(dish.protein * mult);
+    const c = Math.round(dish.carbs * mult);
+    const f = Math.round(dish.fat * mult);
+
+    macrosEl.innerHTML = `
+      <div class="macro-cell"><strong>${kcal}</strong><span>${t('kcalUnit')}</span></div>
+      <div class="macro-cell"><strong>${p}${t('gramsUnit')}</strong><span>${t('proteinLabel')}</span></div>
+      <div class="macro-cell"><strong>${c}${t('gramsUnit')}</strong><span>${t('carbsLabel')}</span></div>
+      <div class="macro-cell"><strong>${f}${t('gramsUnit')}</strong><span>${t('fatLabel')}</span></div>
+    `;
+  }
+
+  function renderCalorieLog() {
+    const listEl = document.getElementById('calLogList');
+    const headingEl = document.getElementById('calLogTotalHeading');
+    const summaryEl = document.getElementById('calLogMacros');
+    if (!listEl || !headingEl || !summaryEl) return;
+
+    const items = loadCalorieLog();
+    const totals = items.reduce((acc, x) => ({
+      kcal: acc.kcal + (x.kcal || 0),
+      protein: acc.protein + (x.protein || 0),
+      carbs: acc.carbs + (x.carbs || 0),
+      fat: acc.fat + (x.fat || 0)
+    }), { kcal: 0, protein: 0, carbs: 0, fat: 0 });
+
+    headingEl.textContent = `${totals.kcal} ${t('kcalUnit')}`;
+    summaryEl.innerHTML = `
+      <span><strong>${totals.protein}${t('gramsUnit')}</strong> ${t('proteinLabel')}</span>
+      <span><strong>${totals.carbs}${t('gramsUnit')}</strong> ${t('carbsLabel')}</span>
+      <span><strong>${totals.fat}${t('gramsUnit')}</strong> ${t('fatLabel')}</span>
+    `;
+
+    listEl.replaceChildren();
+    if (!items.length) {
+      const p = document.createElement('p');
+      p.className = 'cal-log-empty';
+      p.textContent = t('logEmpty');
+      listEl.append(p);
+      return;
+    }
+
+    items.forEach((entry) => {
+      const row = document.createElement('div');
+      row.className = 'cal-log-item';
+      const thumb = entry.thumb ? `<img class="cal-log-thumb" src="${entry.thumb}" alt="">` : '';
+      row.innerHTML = `
+        ${thumb}
+        <div class="cal-log-meta">
+          <strong>${entry.name}</strong>
+          <small>${entry.kcal} ${t('kcalUnit')} · ${entry.grams} ${t('gramsUnit')} · ${t('proteinLabel')} ${entry.protein} / ${t('carbsLabel')} ${entry.carbs} / ${t('fatLabel')} ${entry.fat}</small>
+        </div>
+        <button type="button" class="cal-log-del" aria-label="Remove">×</button>
+      `;
+      row.querySelector('.cal-log-del').addEventListener('click', () => {
+        saveCalorieLog(loadCalorieLog().filter((x) => x.id !== entry.id));
+        renderCalorieLog();
+      });
+      listEl.append(row);
+    });
+  }
+
+  function updateGeminiKeyUI() {
+    const sum = document.getElementById('aiKeySummary');
+    const inp = document.getElementById('geminiKeyInput');
+    if (!sum || !inp) return;
+    const saved = localStorage.getItem(STORAGE_KEYS.geminiKey) || '';
+    inp.value = saved;
+    sum.textContent = saved ? t('aiSavedKeyLabel') : t('aiKeyTitle');
+  }
+
+  function setCalStatus(text, kind = '') {
+    const el = document.getElementById('calAIStatus');
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'cal-status' + (kind ? ' ' + kind : '');
+  }
+
+  function compressImageFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Read failed'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Image decode failed'));
+        img.onload = () => {
+          const makeResized = (maxEdge, q) => {
+            const scale = Math.min(1, maxEdge / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            return canvas.toDataURL('image/jpeg', q);
+          };
+          const full = makeResized(1024, 0.82);
+          const thumb = makeResized(128, 0.65);
+          resolve({ dataUrl: full, base64: full.split(',')[1], thumb });
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function handleFoodFile(file) {
+    if (!file) return;
+    try {
+      const res = await compressImageFile(file);
+      state.photoDataUrl = res.dataUrl;
+      state.photoBase64 = res.base64;
+      state.photoThumb = res.thumb;
+      state.lastAIResult = null;
+      document.getElementById('calPreviewImg').src = res.dataUrl;
+      document.getElementById('calPreviewBox').hidden = false;
+      document.getElementById('calResultCard').hidden = true;
+      setCalStatus('');
+    } catch {
+      setCalStatus(pick('ფოტოს წაკითხვა ვერ მოხერხდა.', 'Could not read this photo.'), 'error');
+    }
+  }
+
+  function renderAIResult(data) {
+    const card = document.getElementById('calResultCard');
+    if (!card || !data) return;
+    const ingredients = Array.isArray(data.ingredients) ? data.ingredients : [];
+    card.hidden = false;
+    card.innerHTML = `
+      <div class="cal-result-head">
+        <h3>${data.dishName || pick('ამოცნობილი კერძი', 'Detected meal')}</h3>
+        <span class="cal-result-kcal">${Math.round(Number(data.calories) || 0)} ${t('kcalUnit')}</span>
+      </div>
+      <div class="macro-grid">
+        <div class="macro-cell"><strong>${Math.round(Number(data.portionGrams) || 0)}${t('gramsUnit')}</strong><span>${t('portionLabel')}</span></div>
+        <div class="macro-cell"><strong>${Math.round(Number(data.proteinG) || 0)}${t('gramsUnit')}</strong><span>${t('proteinLabel')}</span></div>
+        <div class="macro-cell"><strong>${Math.round(Number(data.carbsG) || 0)}${t('gramsUnit')}</strong><span>${t('carbsLabel')}</span></div>
+        <div class="macro-cell"><strong>${Math.round(Number(data.fatG) || 0)}${t('gramsUnit')}</strong><span>${t('fatLabel')}</span></div>
+      </div>
+      ${ingredients.length ? `<div class="ing-chips">${ingredients.map((ing) => `<span class="ing-chip">${String(ing)}</span>`).join('')}</div>` : ''}
+      ${data.note ? `<p class="cal-result-note">${String(data.note)}</p>` : ''}
+      <button type="button" class="btn-primary full-btn" id="calAddAIBtn">${t('addToLog')}</button>
+    `;
+    card.querySelector('#calAddAIBtn').addEventListener('click', () => {
+      addCalorieEntry({
+        name: data.dishName || pick('ამოცნობილი კერძი', 'Detected meal'),
+        grams: data.portionGrams,
+        kcal: data.calories,
+        protein: data.proteinG,
+        carbs: data.carbsG,
+        fat: data.fatG,
+        thumb: state.photoThumb
+      });
+    });
+  }
+
+  async function analyzeFoodWithGemini() {
+    if (!state.photoBase64) {
+      setCalStatus(t('needPhotoMsg'), 'error');
+      return;
+    }
+    const apiKey = (localStorage.getItem(STORAGE_KEYS.geminiKey) || '').trim();
+    if (!apiKey) {
+      document.getElementById('aiKeyDetails').open = true;
+      setCalStatus(t('needKeyMsg'), 'error');
+      return;
+    }
+
+    const btn = document.getElementById('calAnalyzeBtn');
+    btn.disabled = true;
+    setCalStatus(t('analyzingText'));
+
+    const langName = state.lang === 'en' ? 'English' : 'Georgian';
+    const prompt = `Analyze this food photo and estimate its nutritional values for the visible portion. Return ONLY valid JSON with keys: isFood (boolean), dishName (string in ${langName}), portionGrams (number), calories (number), proteinG (number), carbsG (number), fatG (number), ingredients (array of short strings in ${langName}), note (short disclaimer/tip string in ${langName}). If there is no food, set isFood to false.`;
+    const payload = {
+      contents: [{
+        parts: [
+          { text: prompt },
+          { inlineData: { mimeType: 'image/jpeg', data: state.photoBase64 } }
+        ]
+      }],
+      generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
+    };
+
+    const callModel = async (model) => fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }
+    );
+
+    try {
+      let res = await callModel('gemini-2.5-flash');
+      if (res.status === 404) res = await callModel('gemini-2.0-flash');
+      if (!res.ok) {
+        if (res.status === 400 || res.status === 401 || res.status === 403) {
+          throw new Error(pick('API გასაღები არასწორია ან შეზღუდულია.', 'Invalid or restricted Gemini API key.'));
+        }
+        if (res.status === 429) {
+          throw new Error(pick('ლიმიტი დროებით ამოიწურა — სცადეთ მოგვიანებით.', 'Rate limit reached — please try again shortly.'));
+        }
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const json = await res.json();
+      const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const cleaned = rawText.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/, '').trim();
+      const parsed = JSON.parse(cleaned);
+      if (!parsed || parsed.isFood === false) {
+        document.getElementById('calResultCard').hidden = true;
+        setCalStatus(t('notFoodMsg'), 'error');
+        return;
+      }
+      state.lastAIResult = parsed;
+      renderAIResult(parsed);
+      setCalStatus(pick('ანალიზი დასრულდა ✓', 'Analysis complete ✓'), 'ok');
+    } catch (err) {
+      setCalStatus(err.message || pick('ანალიზი ვერ მოხერხდა — გამოიყენეთ ჩაშენებული კალკულატორი.', 'Analysis failed — please use the built-in calculator.'), 'error');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
   // Tabs & hash navigation
   function setTab(tabName, pushHash = true) {
-    const valid = ['home', 'rooms', 'wine', 'chat', 'more'];
-    const target = valid.includes(tabName) ? tabName : 'home';
+    let target = tabName;
+    let subTarget = null;
+    if (tabName === 'wine') {
+      target = 'menu';
+      subTarget = 'wine';
+    } else if (tabName === 'calories') {
+      target = 'menu';
+      subTarget = 'calories';
+    }
+
+    const valid = ['home', 'rooms', 'menu', 'chat', 'more'];
+    target = valid.includes(target) ? target : 'home';
     state.tab = target;
 
     document.querySelectorAll('.tab-view').forEach((v) => {
@@ -687,15 +1214,20 @@
       btn.classList.toggle('active', btn.dataset.tabBtn === target);
     });
 
-    document.getElementById('appMain').scrollTop = 0;
-
-    if (pushHash && location.hash !== '#' + target) {
-      history.replaceState(null, '', '#' + target);
+    if (target === 'menu') {
+      setMenuSub(subTarget || state.menuSub || 'dishes');
     }
 
-    // Video handling on Wine tab
+    document.getElementById('appMain').scrollTop = 0;
+
+    const hashVal = subTarget && subTarget !== 'dishes' ? subTarget : target;
+    if (pushHash && location.hash !== '#' + hashVal) {
+      history.replaceState(null, '', '#' + hashVal);
+    }
+
+    // Video handling on Wine sub-panel
     const video = document.getElementById('heritageVideo');
-    if (video && target !== 'wine') video.pause();
+    if (video && (target !== 'menu' || state.menuSub !== 'wine')) video.pause();
 
     // Start polling remote chat only while Chat tab is open
     if (target === 'chat') {
@@ -998,7 +1530,7 @@
     if ('IntersectionObserver' in window) {
       const obs = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
-          if (state.tab === 'wine' && entry.isIntersecting && entry.intersectionRatio >= 0.35) {
+          if (state.tab === 'menu' && state.menuSub === 'wine' && entry.isIntersecting && entry.intersectionRatio >= 0.35) {
             video.play().catch(() => {});
           } else {
             video.pause();
@@ -1061,9 +1593,76 @@
       state.currency = e.target.value;
       try { localStorage.setItem(STORAGE_KEYS.currency, state.currency); } catch {}
       renderRooms();
+      renderMenu();
       if (!document.getElementById('roomSheet').hidden) {
         openRoomSheet(state.selectedRoomIndex);
       }
+    });
+
+    // Menu sub-tabs & Home shortcuts
+    document.querySelectorAll('[data-menu-sub]').forEach((btn) => {
+      btn.addEventListener('click', () => setMenuSub(btn.dataset.menuSub));
+    });
+    document.querySelectorAll('[data-go-menu-sub]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.menuSub = btn.dataset.goMenuSub;
+        setTab('menu');
+        setMenuSub(btn.dataset.goMenuSub);
+      });
+    });
+
+    // Calorie Counter events
+    document.getElementById('calCameraBtn').addEventListener('click', () => document.getElementById('calCameraInput').click());
+    document.getElementById('calGalleryBtn').addEventListener('click', () => document.getElementById('calGalleryInput').click());
+    document.getElementById('calCameraInput').addEventListener('change', (e) => handleFoodFile(e.target.files?.[0]));
+    document.getElementById('calGalleryInput').addEventListener('change', (e) => handleFoodFile(e.target.files?.[0]));
+    document.getElementById('calClearPhotoBtn').addEventListener('click', () => {
+      state.photoDataUrl = '';
+      state.photoBase64 = '';
+      state.photoThumb = '';
+      state.lastAIResult = null;
+      document.getElementById('calPreviewBox').hidden = true;
+      document.getElementById('calResultCard').hidden = true;
+      document.getElementById('calCameraInput').value = '';
+      document.getElementById('calGalleryInput').value = '';
+      setCalStatus('');
+    });
+    document.getElementById('calAnalyzeBtn').addEventListener('click', analyzeFoodWithGemini);
+
+    document.getElementById('geminiKeyForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = document.getElementById('geminiKeyInput').value.trim();
+      if (!val) return;
+      try { localStorage.setItem(STORAGE_KEYS.geminiKey, val); } catch {}
+      updateGeminiKeyUI();
+      document.getElementById('aiKeyDetails').open = false;
+      setCalStatus(t('aiSavedKeyLabel'), 'ok');
+    });
+    document.getElementById('clearGeminiKeyBtn').addEventListener('click', () => {
+      try { localStorage.removeItem(STORAGE_KEYS.geminiKey); } catch {}
+      updateGeminiKeyUI();
+      setCalStatus('');
+    });
+
+    document.getElementById('calDishSelect').addEventListener('change', updateManualEstimate);
+    document.getElementById('calPortionSlider').addEventListener('input', updateManualEstimate);
+    document.getElementById('calAddManualBtn').addEventListener('click', () => {
+      const sel = document.getElementById('calDishSelect');
+      const mult = Number(document.getElementById('calPortionSlider').value) || 1;
+      const dish = allFoods().find((x) => x.id === sel.value) || MENU_ITEMS[0];
+      addCalorieEntry({
+        name: `${pick(dish.nameKa, dish.nameEn)} (${mult.toFixed(1)}×)`,
+        grams: dish.grams * mult,
+        kcal: dish.kcal * mult,
+        protein: dish.protein * mult,
+        carbs: dish.carbs * mult,
+        fat: dish.fat * mult,
+        thumb: state.photoThumb
+      });
+    });
+    document.getElementById('calClearLogBtn').addEventListener('click', () => {
+      saveCalorieLog([]);
+      renderCalorieLog();
     });
 
     // Tab switches
