@@ -550,6 +550,7 @@
     photoBase64: '',
     photoThumb: '',
     lastAIResult: null,
+    geminiModel: '',
     config: structuredClone(DEFAULT_CONFIG),
     apiBase: '',
     serverOnline: false,
@@ -1127,6 +1128,47 @@
     });
   }
 
+  async function discoverGeminiModels(apiKey) {
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}&pageSize=100`);
+      if (!res.ok) return [];
+      const data = await res.json();
+      const skip = /embedding|aqa|imagen|veo|tts|audio|live|robotics|computer-use|image-generation|bisheng|gemma/i;
+      const names = (data.models || [])
+        .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+        .map((m) => String(m.name || '').replace(/^models\//, ''))
+        .filter((n) => n.startsWith('gemini-') && !skip.test(n));
+
+      const score = (n) => {
+        const verMatch = n.match(/gemini-(\d+(?:\.\d+)?)/);
+        const ver = verMatch ? parseFloat(verMatch[1]) : 0;
+        const isFlash = /flash/i.test(n) ? 10 : 0;
+        const isLite = /lite/i.test(n) ? -1 : 0;
+        const isLatest = /latest/i.test(n) ? 2 : 0;
+        const isPreview = /preview|exp/i.test(n) ? -2 : 0;
+        return isFlash * 100 + ver * 10 + isLatest + isLite + isPreview;
+      };
+      return [...new Set(names)].sort((a, b) => score(b) - score(a));
+    } catch {
+      return [];
+    }
+  }
+
+  function extractJsonObject(rawText) {
+    const cleaned = String(rawText || '')
+      .replace(/^```json\s*/i, '')
+      .replace(/^```\s*/i, '')
+      .replace(/```\s*$/, '')
+      .trim();
+    try {
+      return JSON.parse(cleaned);
+    } catch {
+      const m = cleaned.match(/\{[\s\S]*\}/);
+      if (m) return JSON.parse(m[0]);
+      throw new Error(pick('პასუხის დამუშავება ვერ მოხერხდა.', 'Could not parse AI response.'));
+    }
+  }
+
   async function analyzeFoodWithGemini() {
     if (!state.photoBase64) {
       setCalStatus(t('needPhotoMsg'), 'error');
@@ -1149,33 +1191,61 @@
       contents: [{
         parts: [
           { text: prompt },
-          { inlineData: { mimeType: 'image/jpeg', data: state.photoBase64 } }
+          { inline_data: { mime_type: 'image/jpeg', data: state.photoBase64 } }
         ]
       }],
       generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
     };
 
-    const callModel = async (model) => fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }
-    );
-
     try {
-      let res = await callModel('gemini-2.5-flash');
-      if (res.status === 404) res = await callModel('gemini-2.0-flash');
-      if (!res.ok) {
-        if (res.status === 400 || res.status === 401 || res.status === 403) {
+      const discovered = await discoverGeminiModels(apiKey);
+      const candidates = [...new Set([
+        state.geminiModel,
+        ...discovered,
+        'gemini-flash-latest',
+        'gemini-2.5-flash',
+        'gemini-2.0-flash'
+      ].filter(Boolean))].slice(0, 5);
+
+      let lastErr = '';
+      let data = null;
+      let usedModel = '';
+
+      for (const model of candidates) {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }
+        );
+        if (res.ok) {
+          data = await res.json();
+          usedModel = model;
+          break;
+        }
+        let errDetail = '';
+        try {
+          const errBody = await res.json();
+          errDetail = errBody?.error?.message || '';
+        } catch {}
+        if (res.status === 401 || res.status === 403 || (res.status === 400 && /api[_ ]?key/i.test(errDetail))) {
           throw new Error(pick('API გასაღები არასწორია ან შეზღუდულია.', 'Invalid or restricted Gemini API key.'));
         }
         if (res.status === 429) {
           throw new Error(pick('ლიმიტი დროებით ამოიწურა — სცადეთ მოგვიანებით.', 'Rate limit reached — please try again shortly.'));
         }
-        throw new Error(`HTTP ${res.status}`);
+        lastErr = errDetail || `HTTP ${res.status} (${model})`;
+        if (res.status === 404 || res.status === 400) {
+          continue;
+        }
+        throw new Error(lastErr);
       }
-      const json = await res.json();
-      const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      const cleaned = rawText.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/, '').trim();
-      const parsed = JSON.parse(cleaned);
+
+      if (!data) {
+        throw new Error(lastErr || pick('ხელმისაწვდომი Gemini მოდელი ვერ მოიძებნა.', 'No compatible Gemini model found.'));
+      }
+
+      state.geminiModel = usedModel;
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const parsed = extractJsonObject(rawText);
       if (!parsed || parsed.isFood === false) {
         document.getElementById('calResultCard').hidden = true;
         setCalStatus(t('notFoodMsg'), 'error');
@@ -1551,7 +1621,7 @@
           location.reload();
         }
       });
-      navigator.serviceWorker.register('./sw.js?v=3', { updateViaCache: 'none' })
+      navigator.serviceWorker.register('./sw.js?v=4', { updateViaCache: 'none' })
         .then((reg) => { reg.update().catch(() => {}); })
         .catch(() => {});
     }
