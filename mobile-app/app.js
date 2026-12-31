@@ -1205,9 +1205,10 @@
         'gemini-flash-latest',
         'gemini-2.5-flash',
         'gemini-2.0-flash'
-      ].filter(Boolean))].slice(0, 5);
+      ].filter(Boolean))].slice(0, 6);
 
       let lastErr = '';
+      let sawBusy = false;
       let data = null;
       let usedModel = '';
 
@@ -1229,10 +1230,13 @@
         if (res.status === 401 || res.status === 403 || (res.status === 400 && /api[_ ]?key/i.test(errDetail))) {
           throw new Error(pick('API გასაღები არასწორია ან შეზღუდულია.', 'Invalid or restricted Gemini API key.'));
         }
-        if (res.status === 429) {
-          throw new Error(pick('ლიმიტი დროებით ამოიწურა — სცადეთ მოგვიანებით.', 'Rate limit reached — please try again shortly.'));
-        }
+        if (model === state.geminiModel) state.geminiModel = '';
         lastErr = errDetail || `HTTP ${res.status} (${model})`;
+        if ([429, 500, 502, 503, 504].includes(res.status)) {
+          if (res.status === 429 || res.status === 503) sawBusy = true;
+          setCalStatus(pick('სხვა Gemini მოდელზე გადართვა…', 'Trying another Gemini model…'));
+          continue;
+        }
         if (res.status === 404 || res.status === 400) {
           continue;
         }
@@ -1240,6 +1244,9 @@
       }
 
       if (!data) {
+        if (sawBusy) {
+          throw new Error(pick('Google-ის AI სერვერი წამიერად გადატვირთულია — სცადეთ კიდევ ერთხელ რამდენიმე წამში.', 'Gemini servers are briefly busy — please tap analyze again in a moment.'));
+        }
         throw new Error(lastErr || pick('ხელმისაწვდომი Gemini მოდელი ვერ მოიძებნა.', 'No compatible Gemini model found.'));
       }
 
@@ -1621,7 +1628,7 @@
           location.reload();
         }
       });
-      navigator.serviceWorker.register('./sw.js?v=4', { updateViaCache: 'none' })
+      navigator.serviceWorker.register('./sw.js?v=5', { updateViaCache: 'none' })
         .then((reg) => { reg.update().catch(() => {}); })
         .catch(() => {});
     }
