@@ -1,9 +1,9 @@
-const CACHE_NAME = 'maison-de-vigne-mobile-v2';
+const CACHE_NAME = 'maison-de-vigne-mobile-v3';
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css',
-  './app.js',
+  './styles.css?v=3',
+  './app.js?v=3',
   './manifest.webmanifest',
   './icons/icon.svg',
   './icons/icon-192.png',
@@ -39,7 +39,7 @@ self.addEventListener('fetch', (event) => {
     if (isMedia) return;
 
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-cache' })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();

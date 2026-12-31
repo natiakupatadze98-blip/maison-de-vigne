@@ -1544,7 +1544,16 @@
   // PWA Service Worker & Install Prompt
   function initPWA() {
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      const hadController = Boolean(navigator.serviceWorker.controller);
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (hadController && !sessionStorage.getItem('mv_sw_reloaded')) {
+          try { sessionStorage.setItem('mv_sw_reloaded', '1'); } catch {}
+          location.reload();
+        }
+      });
+      navigator.serviceWorker.register('./sw.js?v=3', { updateViaCache: 'none' })
+        .then((reg) => { reg.update().catch(() => {}); })
+        .catch(() => {});
     }
 
     const installBtn = document.getElementById('installBtn');
