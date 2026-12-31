@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Maison de Vigne">
+  <rect width="512" height="512" rx="96" fill="#43584a"/>
+  <circle cx="256" cy="256" r="204" fill="none" stroke="#d6ba97" stroke-width="11"/>
+  <circle cx="256" cy="256" r="184" fill="none" stroke="#d6ba97" stroke-opacity="0.45" stroke-width="4"/>
+  <text x="256" y="286" text-anchor="middle" fill="#f7f3ec" font-family="Georgia, 'Times New Roman', serif" font-size="152" letter-spacing="6">MV</text>
+  <text x="256" y="356" text-anchor="middle" fill="#d6ba97" font-family="Georgia, 'Times New Roman', serif" font-size="26" letter-spacing="8">KAKHETI</text>
+</svg>
