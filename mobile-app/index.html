@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43584a">
+  <meta name="description" content="Maison de Vigne — ფრანგული შატოს შთაგონებით შექმნილი ბუტიკ სასტუმრო კახეთში. მობილური აპლიკაცია.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Maison de Vigne">
+  <title>Maison de Vigne — Mobile App</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Georgian:wght@400;500;600;700&family=Noto+Serif+Georgian:wght@400;500;600&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top App Bar -->
+    <header class="topbar">
+      <button class="brand-btn" type="button" data-go-tab="home" aria-label="Maison de Vigne">
+        <span class="monogram">MV</span>
+        <span class="brand-text">
+          <strong>MAISON DE VIGNE</strong>
+          <small>KAKHETI · CHÂTEAU</small>
+        </span>
+      </button>
+      <div class="topbar-actions">
+        <button id="installBtn" class="icon-pill" type="button" hidden aria-label="Install App">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+        </button>
+        <label class="currency-wrap" aria-label="Currency">
+          <select id="currencySelect" class="pill-select">
+            <option value="GEL">₾ GEL</option>
+            <option value="USD">$ USD</option>
+            <option value="EUR">€ EUR</option>
+          </select>
+        </label>
+        <button id="langToggle" class="lang-pill" type="button">EN</button>
+      </div>
+    </header>
+
+    <div id="offlineBanner" class="offline-banner" hidden></div>
+
+    <!-- Main Scrollable Viewport -->
+    <main class="app-main" id="appMain">
+      <!-- TAB 1: HOME -->
+      <section class="tab-view active" id="tab-home" data-tab="home" aria-label="მთავარი">
+        <div class="hero-card" id="heroCard">
+          <div class="hero-overlay"></div>
+          <div class="hero-inner">
+            <span class="eyebrow" data-i18n="heroEyebrow">მემკვიდრეობა · ღვინო · სიმშვიდე</span>
+            <h1 id="heroTitle">თქვენი შატო კახეთის ვენახებში</h1>
+            <p id="heroSubtitle">აღმოაჩინეთ ფრანგული ელეგანტურობისა და ქართული სითბოს ჰარმონია — იქ, სადაც ვენახები ჰორიზონტს ეხება.</p>
+            <div class="hero-actions">
+              <button class="btn-primary" type="button" data-open-booking data-i18n="bookStay">დაჯავშნა</button>
+              <button class="btn-ghost" type="button" data-go-tab="rooms" data-i18n="exploreRooms">ოთახების ნახვა</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="quick-strip">
+          <div class="strip-item">
+            <span class="strip-label" data-i18n="stripLocationLabel">მდებარეობა</span>
+            <strong data-i18n="stripLocationVal">წინანდალი</strong>
+          </div>
+          <div class="strip-divider"></div>
+          <div class="strip-item">
+            <span class="strip-label" data-i18n="stripCheckinLabel">შესვლა / გასვლა</span>
+            <strong>15:00 · 12:00</strong>
+          </div>
+          <div class="strip-divider"></div>
+          <div class="strip-item">
+            <span class="strip-label" data-i18n="stripHeritageLabel">ღვინის კულტურა</span>
+            <strong data-i18n="stripHeritageVal">8 000 წ.</strong>
+          </div>
+        </div>
+
+        <!-- Featured Rooms Carousel -->
+        <div class="section-block">
+          <div class="block-head">
+            <div>
+              <span class="kicker" data-i18n="stayKicker">დარჩით ჩვენს შატოში</span>
+              <h2 data-i18n="roomsTitle">ოთახები და ლუქსები</h2>
+            </div>
+            <button class="text-link" type="button" data-go-tab="rooms" data-i18n="seeAll">ყველა →</button>
+          </div>
+          <div class="rooms-carousel" id="homeRoomsCarousel"></div>
+        </div>
+
+        <!-- Story Card -->
+        <div class="section-block">
+          <article class="story-card">
+            <div class="story-media">
+              <img src="https://www.chateaudesissi.com/fr/img/slideshow_medium/705__79r1491.jpeg" alt="Maison de Vigne ინტერიერი" loading="lazy">
+              <span class="story-badge" data-i18n="storyBadge">დროისგან მოშორებით, ღვინის მხარეში</span>
+            </div>
+            <div class="story-body">
+              <span class="kicker" data-i18n="storyKicker">ადგილი, რომელსაც თავისი ამბავი აქვს</span>
+              <h2 data-i18n="storyTitle">ევროპული შარმი. კახური სული.</h2>
+              <p data-i18n="storyCopy">Maison de Vigne არის ღვინის მხარეში მოქცეული ბუტიკ სასტუმრო, სადაც ფრანგული შატოს არქიტექტურა ადგილობრივ ტრადიციებს ხვდება. ნელი დილები, გულით მომზადებული სუფრა და ვენახების ხედები — დასვენება, რომელიც თქვენს რიტმს უბრუნდება.</p>
+              <button class="inline-action" type="button" data-go-tab="wine" data-i18n="storyAction">გაეცანით ღვინის გამოცდილებას ↗</button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Wine Teaser Banner -->
+        <div class="section-block">
+          <div class="wine-teaser" data-go-tab="wine" role="button" tabindex="0">
+            <div class="wine-teaser-copy">
+              <span class="eyebrow" data-i18n="wineKicker">ვენახიდან ჭიქამდე</span>
+              <h3 data-i18n="wineTeaserTitle">მარნის დეგუსტაცია და რთველი</h3>
+              <p data-i18n="wineTeaserCopy">ქვევრი, ვენახის ტური და ყურძნის დაწურვა კახეთის გულში.</p>
+            </div>
+            <span class="teaser-arrow" aria-hidden="true">↗</span>
+          </div>
+        </div>
+
+        <!-- Gallery -->
+        <div class="section-block">
+          <div class="block-head">
+            <div>
+              <span class="kicker" data-i18n="galleryKicker">ვიზუალური ატმოსფერო</span>
+              <h2 data-i18n="galleryTitle">გალერეა</h2>
+            </div>
+          </div>
+          <div class="gallery-grid" id="galleryGrid"></div>
+          <p class="disclaimer-note" data-i18n="photoDisclaimer">ფოტოები კონცეფციის ვიზუალური ნიმუშებია და არ ასახავს საბოლოო ობიექტს.</p>
+        </div>
+
+        <!-- Quote -->
+        <div class="section-block">
+          <blockquote class="quote-card">
+            <span class="kicker" data-i18n="quoteKicker">ჩვენი სტუმართმოყვარეობა</span>
+            <p data-i18n="quoteText">„Maison de Vigne აერთიანებს ფრანგული შატოს ელეგანტურობასა და კახეთის ღვინის ტრადიციას.“</p>
+          </blockquote>
+        </div>
+      </section>
+
+      <!-- TAB 2: ROOMS -->
+      <section class="tab-view" id="tab-rooms" data-tab="rooms" aria-label="ოთახები">
+        <div class="page-intro">
+          <span class="kicker" data-i18n="stayKicker">დარჩით ჩვენს შატოში</span>
+          <h1 data-i18n="roomsTitle">ოთახები და ლუქსები</h1>
+          <p data-i18n="roomsSub">თითოეული ოთახი გამორჩეულია, თუმცა ყველას აერთიანებს ბუნებრივი მასალები, მშვიდი ფერები და ვენახების ხედები.</p>
+        </div>
+
+        <div class="rooms-list" id="roomsList"></div>
+        <p class="disclaimer-note padded-note" data-i18n="ratesNote">*საჩვენებელი ტარიფები — საბოლოო ფასი და ხელმისაწვდომობა დასადასტურებელია.</p>
+      </section>
+
+      <!-- TAB 3: WINE & EXPERIENCES -->
+      <section class="tab-view" id="tab-wine" data-tab="wine" aria-label="ღვინო და გამოცდილება">
+        <div class="wine-hero">
+          <img src="https://static.wixstatic.com/media/bef3e8_46e92721b93d42a58be6630f3757e759~mv2.jpg/v1/fill/w_1000%2Ch_704%2Cal_c%2Cq_85%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/bef3e8_46e92721b93d42a58be6630f3757e759~mv2.jpg" alt="კახური ღვინის მარანი">
+          <div class="wine-hero-overlay"></div>
+          <div class="wine-hero-content">
+            <span class="eyebrow" data-i18n="wineKicker">ვენახიდან ჭიქამდე</span>
+            <h1 data-i18n="wineTitle">გაიცანით კახური ღვინო იქ, სადაც ის იბადება</h1>
+            <p data-i18n="wineSub">მასპინძელთან ერთად გაეცანით ჩვენი მხარის ვაზის კულტურას და ღვინის დაყენების გზას — ვენახის მწკრივებიდან მარანში დაძველებამდე.</p>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="wine-steps-list" id="wineStepsList"></div>
+          <button class="btn-primary full-btn" type="button" id="arrangeWineBtn" data-i18n="arrangeWine">შეათანხმეთ ღვინის გამოცდილება ↗</button>
+        </div>
+
+        <!-- Heritage Video Card -->
+        <div class="section-block">
+          <div class="film-card">
+            <div class="film-head">
+              <span class="kicker" data-i18n="wineKicker">ვაზიდან ჭიქამდე</span>
+              <h2 data-i18n="filmTitle">ღვინის ქართული ტრადიცია</h2>
+              <p data-i18n="filmSub">ქართული ვაზისა და ღვინის კულტურა 8 000-წლიან ისტორიას ინახავს.</p>
+            </div>
+            <div class="video-wrap">
+              <video id="heritageVideo" muted loop playsinline preload="metadata" aria-label="ღვინის ჭიქაში ჩამოსხმის ვიდეო">
+                <source src="./media/Wine_pouring_into_crystal_glass_dfec58f1.mp4" type="video/mp4">
+              </video>
+              <button class="video-toggle" id="videoToggle" type="button" aria-label="Play or pause video">❚❚</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Amenities -->
+        <div class="section-block">
+          <div class="block-head">
+            <div>
+              <span class="kicker" data-i18n="amenitiesKicker">შატოს სივრცეები</span>
+              <h2 data-i18n="amenitiesTitle">სერვისები და გარემო</h2>
+            </div>
+          </div>
+          <div class="amenities-stack" id="amenitiesList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: CONCIERGE CHAT -->
+      <section class="tab-view chat-tab" id="tab-chat" data-tab="chat" aria-label="ჩატი">
+        <div class="chat-header-bar">
+          <div>
+            <h1 data-i18n="chatTitle">სტუმრების კონსიერჟი</h1>
+            <div class="chat-mode-row">
+              <span class="status-dot" id="chatStatusDot"></span>
+              <span id="chatModeLabel" class="chat-mode-label"></span>
+            </div>
+          </div>
+          <button id="resetChatBtn" class="mini-ghost-btn" type="button" data-i18n="newChat">ახალი</button>
+        </div>
+
+        <!-- Quick Topic Chips -->
+        <div class="quick-chips" id="chatQuickChips"></div>
+
+        <!-- Optional Guest Info Strip (for server sync or personalized thread) -->
+        <details class="guest-profile-bar" id="guestProfileDetails">
+          <summary>
+            <span id="guestProfileSummary" data-i18n="guestDetailsOptional">სახელი და ელფოსტა (გუნდთან კავშირისთვის)</span>
+            <span class="chev">▾</span>
+          </summary>
+          <form class="guest-profile-form" id="guestProfileForm">
+            <input type="text" name="name" maxlength="100" id="guestNameInput" placeholder="თქვენი სახელი">
+            <input type="email" name="email" maxlength="150" id="guestEmailInput" placeholder="ელფოსტა პასუხისთვის">
+            <button type="submit" class="btn-secondary" data-i18n="saveGuest">შენახვა</button>
+          </form>
+        </details>
+
+        <!-- Messages -->
+        <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+
+        <!-- Composer -->
+        <form class="chat-composer" id="chatForm">
+          <input id="chatInput" type="text" maxlength="2000" autocomplete="off" placeholder="დაწერეთ შეკითხვა…" required>
+          <button type="submit" class="send-btn" aria-label="გაგზავნა">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7Z"/></svg>
+          </button>
+        </form>
+      </section>
+
+      <!-- TAB 5: MORE / CONTACT / FAQ / SETTINGS -->
+      <section class="tab-view" id="tab-more" data-tab="more" aria-label="მეტი">
+        <div class="page-intro">
+          <span class="kicker" data-i18n="aboutKicker">ჩვენს შესახებ და კონტაქტი</span>
+          <h1 data-i18n="moreTitle">ინფორმაცია და კავშირი</h1>
+        </div>
+
+        <!-- Quick Action Tiles -->
+        <div class="action-grid">
+          <button class="action-tile primary-tile" type="button" data-open-booking>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <span data-i18n="bookStay">დაჯავშნა</span>
+          </button>
+          <a class="action-tile" id="callTile" href="tel:+995322001234">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <span data-i18n="callUs">დარეკვა</span>
+          </a>
+          <a class="action-tile" id="emailTile" href="mailto:hello@maisondevigne.ge">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+            <span data-i18n="emailUs">ელფოსტა</span>
+          </a>
+          <button class="action-tile" type="button" id="openInstallGuideBtn">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+            <span data-i18n="installApp">დაყენება</span>
+          </button>
+        </div>
+
+        <!-- Location & Contact Card -->
+        <div class="section-block">
+          <div class="info-card">
+            <img class="info-banner" src="https://www.greatsmallhotels.com/photos/49066_domaine-de-la-tortiniere_.jpg" alt="Maison de Vigne" loading="lazy">
+            <div class="info-card-body">
+              <h2 data-i18n="aboutHeading">მასპინძლობა, რომელიც ისტორიას აგრძელებს</h2>
+              <p data-i18n="aboutCopy">ჩვენ ვქმნით ბუტიკ სასტუმროს გამოცდილებას, რომელიც ფრანგული შატოს დახვეწილობას კახეთის ღვინის კულტურასა და ქართულ სტუმართმოყვარეობას აერთიანებს.</p>
+              <dl class="contact-list">
+                <div>
+                  <dt data-i18n="addressLabel">მისამართი</dt>
+                  <dd id="contactAddress">წინანდლის პარკის მიმდებარედ, შატოს ქუჩა N 7, წინანდალი 2217, საქართველო</dd>
+                </div>
+                <div>
+                  <dt data-i18n="phoneLabel">ტელეფონი</dt>
+                  <dd><a id="contactPhoneLink" href="tel:+995322001234">+995 322 00 12 34</a></dd>
+                </div>
+                <div>
+                  <dt data-i18n="emailLabel">ელფოსტა</dt>
+                  <dd><a id="contactEmailLink" href="mailto:hello@maisondevigne.ge">hello@maisondevigne.ge</a></dd>
+                </div>
+                <div>
+                  <dt data-i18n="hoursLabel">სამუშაო საათები</dt>
+                  <dd data-i18n="hoursValue">ყოველდღე · 09:00–21:00</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+
+        <!-- FAQ Accordion -->
+        <div class="section-block">
+          <div class="block-head">
+            <div>
+              <span class="kicker" data-i18n="faqKicker">სასარგებლო ინფორმაცია</span>
+              <h2 data-i18n="faqTitle">ხშირად დასმული კითხვები</h2>
+            </div>
+          </div>
+          <div class="faq-list" id="faqList"></div>
+        </div>
+
+        <!-- Newsletter -->
+        <div class="section-block">
+          <div class="newsletter-card">
+            <h3 data-i18n="newsletterTitle">სიახლეები და რთველის სეზონი</h3>
+            <p data-i18n="newsletterCopy">მიიღეთ ინფორმაცია სეზონური ღვინის ტურებისა და შეთავაზებების შესახებ.</p>
+            <form id="newsletterForm" class="newsletter-form">
+              <input id="newsletterEmail" type="email" required placeholder="ელფოსტა / Email">
+              <button type="submit" class="btn-primary" data-i18n="subscribe">გამოწერა</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Optional Live Server Connection -->
+        <div class="section-block">
+          <details class="settings-card">
+            <summary>
+              <span data-i18n="serverSettingsTitle">სერვერთან კავშირი (არასავალდებულო)</span>
+              <span class="chev">▾</span>
+            </summary>
+            <div class="settings-body">
+              <p class="settings-desc" data-i18n="serverSettingsDesc">სტატიკურად (მაგ. GitHub Pages-ზე) აპლიკაცია სრულად დამოუკიდებლად მუშაობს. თუ გაქვთ გაშვებული Maison de Vigne-ის სერვერი (server.js), მიუთითეთ მისი მისამართი ლაივ მონაცემებისა და ადმინ-ჩატის სინქრონიზაციისთვის.</p>
+              <form id="apiSettingsForm" class="api-form">
+                <input id="apiBaseInput" type="url" placeholder="https://your-server.example.com">
+                <div class="api-btn-row">
+                  <button type="submit" class="btn-primary" data-i18n="saveServer">დაკავშირება</button>
+                  <button type="button" id="clearServerBtn" class="btn-secondary" data-i18n="useStandalone">ავტონომიური რეჟიმი</button>
+                </div>
+              </form>
+            </div>
+          </details>
+        </div>
+
+        <footer class="app-footer">
+          <p>© 2026 MAISON DE VIGNE · KAKHETI</p>
+          <p data-i18n="conceptNotice">საჩვენებელი კონცეფცია · ტარიფები და საკონტაქტო მონაცემები დემონსტრაციულია.</p>
+        </footer>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Navigation -->
+    <nav class="bottom-nav" aria-label="მთავარი ნავიგაცია">
+      <button class="nav-item active" type="button" data-tab-btn="home">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></svg>
+        <span data-i18n="navHome">მთავარი</span>
+      </button>
+      <button class="nav-item" type="button" data-tab-btn="rooms">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M12 4v6"/><path d="M2 18h20"/></svg>
+        <span data-i18n="navRooms">ოთახები</span>
+      </button>
+      <button class="nav-item" type="button" data-tab-btn="wine">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22h8"/><path d="M12 15v7"/><path d="M7 2h10l-1 7a4 4 0 0 1-4 4 4 4 0 0 1-4-4L7 2Z"/><path d="M7.5 6.5h9"/></svg>
+        <span data-i18n="navWine">ღვინო</span>
+      </button>
+      <button class="nav-item" type="button" data-tab-btn="chat">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span data-i18n="navChat">ჩატი</span>
+      </button>
+      <button class="nav-item" type="button" data-tab-btn="more">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+        <span data-i18n="navMore">მეტი</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Room Detail Bottom Sheet -->
+  <div class="sheet-backdrop" id="roomSheet" hidden>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="roomSheetTitle">
+      <div class="sheet-handle"></div>
+      <button class="sheet-close" type="button" data-close-sheet="roomSheet" aria-label="დახურვა">×</button>
+      <img id="roomSheetImg" class="sheet-hero-img" src="" alt="">
+      <div class="sheet-body">
+        <span class="kicker" id="roomSheetMeta"></span>
+        <h2 id="roomSheetTitle"></h2>
+        <p id="roomSheetDesc" class="sheet-desc"></p>
+        <div class="feature-pills" id="roomSheetFeatures"></div>
+        <div class="sheet-price-row">
+          <div>
+            <span class="price-big" id="roomSheetPrice"></span>
+            <small id="roomSheetUnit"></small>
+          </div>
+          <button class="btn-primary" type="button" id="roomSheetBookBtn" data-i18n="bookThisRoom">ამ ნომრის დაჯავშნა</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Booking Inquiry Bottom Sheet -->
+  <div class="sheet-backdrop" id="bookingSheet" hidden>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="bookingSheetTitle">
+      <div class="sheet-handle"></div>
+      <button class="sheet-close" type="button" data-close-sheet="bookingSheet" aria-label="დახურვა">×</button>
+      <div class="sheet-body">
+        <span class="kicker" data-i18n="bookingKicker">ჯავშნის მოთხოვნა</span>
+        <h2 id="bookingSheetTitle" data-i18n="bookingTitle">დაგეგმეთ თქვენი სტუმრობა</h2>
+        <form id="bookingForm" class="booking-form">
+          <div class="form-row-2">
+            <label>
+              <span data-i18n="checkIn">ჩამოსვლა</span>
+              <input id="bookCheckin" type="date" required>
+            </label>
+            <label>
+              <span data-i18n="checkOut">გამგზავრება</span>
+              <input id="bookCheckout" type="date" required>
+            </label>
+          </div>
+          <label>
+            <span data-i18n="selectRoom">ნომრის ტიპი</span>
+            <select id="bookRoomSelect"></select>
+          </label>
+          <div class="form-row-2">
+            <label>
+              <span data-i18n="guestsLabel">სტუმრები</span>
+              <select id="bookGuests">
+                <option value="1">1</option>
+                <option value="2" selected>2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+              </select>
+            </label>
+            <label>
+              <span data-i18n="roomsCountLabel">ოთახები</span>
+              <select id="bookRoomsCount">
+                <option value="1" selected>1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+              </select>
+            </label>
+          </div>
+          <div class="estimate-box" id="bookingEstimate"></div>
+          <button type="submit" class="btn-primary full-btn" data-i18n="checkAvailability">ხელმისაწვდომობის ნახვა</button>
+          <button type="button" id="sendBookingToChatBtn" class="btn-secondary full-btn" data-i18n="askInChat">გაგზავნა კონსიერჟის ჩატში</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Install App Guide Bottom Sheet -->
+  <div class="sheet-backdrop" id="installSheet" hidden>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="installSheetTitle">
+      <div class="sheet-handle"></div>
+      <button class="sheet-close" type="button" data-close-sheet="installSheet" aria-label="დახურვა">×</button>
+      <div class="sheet-body">
+        <span class="kicker">PWA · iOS &amp; Android</span>
+        <h2 id="installSheetTitle" data-i18n="installGuideTitle">დააყენეთ ტელეფონის ეკრანზე</h2>
+        <p class="sheet-desc" data-i18n="installGuideIntro">Maison de Vigne-ის აპლიკაცია პირდაპირ ბრაუზერიდან ყენდება App Store-ისა და Google Play-ს გარეშე.</p>
+        <div class="install-steps">
+          <div class="install-step">
+            <strong>iPhone / iPad (Safari)</strong>
+            <p data-i18n="installIOS">დააჭირეთ Share (გაზიარება) ღილაკს ეკრანის ქვემოთ → აირჩიეთ „Add to Home Screen“ (მთავარ ეკრანზე დამატება).</p>
+          </div>
+          <div class="install-step">
+            <strong>Android (Chrome)</strong>
+            <p data-i18n="installAndroid">დააჭირეთ მენიუს (⋮) → „Install app“ ან „Add to Home screen“.</p>
+          </div>
+        </div>
+        <button id="promptNativeInstallBtn" class="btn-primary full-btn" type="button" hidden data-i18n="installNow">დაყენება ახლავე</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Photo Lightbox -->
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="დახურვა">×</button>
+    <button class="lightbox-nav prev" id="lightboxPrev" type="button" aria-label="წინა">‹</button>
+    <figure class="lightbox-figure">
+      <img id="lightboxImg" src="" alt="">
+      <figcaption id="lightboxCaption"></figcaption>
+    </figure>
+    <button class="lightbox-nav next" id="lightboxNext" type="button" aria-label="შემდეგი">›</button>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

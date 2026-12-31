@@ -1,0 +1,59 @@
+{
+  "name": "Maison de Vigne — Château Retreat",
+  "short_name": "Maison de Vigne",
+  "description": "ფრანგული შატოს შთაგონებით შექმნილი ბუტიკ სასტუმრო კახეთში · Boutique château hotel in Kakheti, Georgia.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f3ec",
+  "theme_color": "#43584a",
+  "lang": "ka",
+  "categories": ["travel", "hospitality", "lifestyle"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "ოთახები / Rooms",
+      "short_name": "Rooms",
+      "url": "./#rooms",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "ღვინის გამოცდილება / Wine",
+      "short_name": "Wine",
+      "url": "./#wine",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "სტუმრების ჩატი / Chat",
+      "short_name": "Chat",
+      "url": "./#chat",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
